@@ -82,6 +82,7 @@ const sumRows = summary.map(s => `
   </tr>
 `).join('')
   // (9) the total query goes here
+  const [{ total }] = await sql`SELECT COALESCE(SUM(amount), 0) AS total FROM disbursements`
   return c.html(layout(`
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
@@ -104,7 +105,7 @@ const sumRows = summary.map(s => `
   <tr><th>account</th><th>name</th><th>total</th></tr>
   ${sumRows}
 </table>
-    <!-- (9) the Total disbursements line goes here -->
+   <p>Total disbursements: $${Number(total).toFixed(2)}</p>
   `))
 })
 
