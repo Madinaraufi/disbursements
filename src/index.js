@@ -130,5 +130,13 @@ app.post('/add', async (c) => {
   return c.redirect('/')
 })
 // (11) the delete route goes here
-
+// DELETE: remove a check and go back to the main page
+app.post('/delete', async (c) => {
+  const body = await c.req.parseBody()
+  const disb_id = Number(body.disb_id)
+  if (Number.isInteger(disb_id) && disb_id > 0) {
+    await sql`DELETE FROM disbursements WHERE disb_id = ${disb_id}`
+  }
+  return c.redirect('/')
+})
 export default app
