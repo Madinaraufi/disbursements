@@ -46,6 +46,10 @@ const layout = (body) => `
 // READ: one page with the form, the journal and the summary
 app.get('/', async (c) => {
   // (5) the accounts query goes here
+  const accounts = await sql`SELECT account_id, account_name FROM accounts ORDER BY account_id`
+const options = accounts.map(a => `
+  <option value="${a.account_id}">${a.account_id} ${a.account_name}</option>
+`).join('')
   // (6) the journal query goes here
   // (8) the summary query goes here
   // (9) the total query goes here
@@ -53,7 +57,10 @@ app.get('/', async (c) => {
     <form method="post" action="/add">
       <input type="number" name="disb_id" min="1" placeholder="check no." required />
       <input type="date" name="disb_date" required />
-      <!-- (5) the account dropdown goes here -->
+      <select name="account_id" required>
+        <option value="">account</option>
+        ${options}
+      </select>
       <input type="number" name="amount" step="0.01" min="0.01"
              placeholder="amount" required />
       <button>add</button>
