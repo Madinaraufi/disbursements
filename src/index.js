@@ -70,6 +70,17 @@ const trs = rows.map(r => `
   </tr>
 `).join('')
   // (8) the summary query goes here
+  const summary = await sql`SELECT a.account_id, a.account_name, COALESCE(SUM(d.amount), 0) AS total
+                          FROM accounts a LEFT JOIN disbursements d ON a.account_id = d.account_id
+                          GROUP BY a.account_id, a.account_name
+                          ORDER BY a.account_id`
+const sumRows = summary.map(s => `
+  <tr>
+    <td>${s.account_id}</td>
+    <td>${s.account_name}</td>
+    <td>$${Number(s.total).toFixed(2)}</td>
+  </tr>
+`).join('')
   // (9) the total query goes here
   return c.html(layout(`
     <form method="post" action="/add">
@@ -88,7 +99,11 @@ const trs = rows.map(r => `
   <tr><th>check no.</th><th>date</th><th>account</th><th>amount</th><th></th></tr>
   ${trs}
 </table>
-    <!-- (8) the summary table goes here -->
+    <h2>By Account</h2>
+<table>
+  <tr><th>account</th><th>name</th><th>total</th></tr>
+  ${sumRows}
+</table>
     <!-- (9) the Total disbursements line goes here -->
   `))
 })
