@@ -43,9 +43,26 @@ const layout = (body) => `
   </html>
 `
 // main page route: you will edit this line often
-app.get('/', (c) => c.html(layout('')))
-
-// (4) the journal page route replaces the app.get line above
+// READ: one page with the form, the journal and the summary
+app.get('/', async (c) => {
+  // (5) the accounts query goes here
+  // (6) the journal query goes here
+  // (8) the summary query goes here
+  // (9) the total query goes here
+  return c.html(layout(`
+    <form method="post" action="/add">
+      <input type="number" name="disb_id" min="1" placeholder="check no." required />
+      <input type="date" name="disb_date" required />
+      <!-- (5) the account dropdown goes here -->
+      <input type="number" name="amount" step="0.01" min="0.01"
+             placeholder="amount" required />
+      <button>add</button>
+    </form>
+    <!-- (6) the journal table goes here -->
+    <!-- (8) the summary table goes here -->
+    <!-- (9) the Total disbursements line goes here -->
+  `))
+})
 
 // (10) the add route goes here
 
