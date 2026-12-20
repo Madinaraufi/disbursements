@@ -51,6 +51,19 @@ const options = accounts.map(a => `
   <option value="${a.account_id}">${a.account_id} ${a.account_name}</option>
 `).join('')
   // (6) the journal query goes here
+  const rows = await sql`SELECT d.disb_id, to_char(d.disb_date, 'YYYY-MM-DD') AS disb_date,
+                       a.account_name, d.amount
+                       FROM disbursements d JOIN accounts a ON a.account_id = d.account_id
+                       ORDER BY d.disb_date DESC, d.disb_id DESC`
+const trs = rows.map(r => `
+  <tr>
+    <td>${r.disb_id}</td>
+    <td>${r.disb_date}</td>
+    <td>${r.account_name}</td>
+    <td>$${r.amount}</td>
+    <!-- (7) the delete button goes here -->
+  </tr>
+`).join('')
   // (8) the summary query goes here
   // (9) the total query goes here
   return c.html(layout(`
@@ -65,7 +78,11 @@ const options = accounts.map(a => `
              placeholder="amount" required />
       <button>add</button>
     </form>
-    <!-- (6) the journal table goes here -->
+    <h2>Journal</h2>
+<table>
+  <tr><th>check no.</th><th>date</th><th>account</th><th>amount</th><th></th></tr>
+  ${trs}
+</table>
     <!-- (8) the summary table goes here -->
     <!-- (9) the Total disbursements line goes here -->
   `))
