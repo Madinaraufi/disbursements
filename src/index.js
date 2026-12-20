@@ -110,7 +110,25 @@ const sumRows = summary.map(s => `
 })
 
 // (10) the add route goes here
-
+// CREATE: insert a check and go back to the main page
+app.post('/add', async (c) => {
+  const body = await c.req.parseBody()
+  const disb_id = Number(body.disb_id)
+  const disb_date = String(body.disb_date || '')
+  const account_id = Number(body.account_id)
+  const amount = Number(body.amount)
+  if (!Number.isInteger(disb_id) || disb_id <= 0 || !disb_date ||
+      !Number.isInteger(account_id) || !Number.isFinite(amount) || amount <= 0) {
+    return c.text('Invalid input', 400)
+  }
+  try {
+    await sql`INSERT INTO disbursements (disb_id, disb_date, account_id, amount)
+              VALUES (${disb_id}, ${disb_date}, ${account_id}, ${amount})`
+  } catch (err) {
+    return c.text('Could not save (duplicate check number or bad account)', 400)
+  }
+  return c.redirect('/')
+})
 // (11) the delete route goes here
 
 export default app
